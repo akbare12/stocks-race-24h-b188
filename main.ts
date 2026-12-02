@@ -157,9 +157,12 @@ await runBars({
       const held = legQty(pacerQty, PACER_SYMBOL);
       if (held > 0n) {
         pushSellFullLeg('pacer', PACER_SYMBOL, held, `b188-pacer-sell-${bar}`);
-      } else {
-        const cashCap = state.cash - spentThisBar;
-        pushBuy('pacer', PACER_SYMBOL, PACER_NOTIONAL, cashCap > 0n ? cashCap : 0n, `b188-pacer-buy-${bar}`);
+      } else if (
+        roomFor(PACER_SYMBOL) >= PACER_NOTIONAL &&
+        state.cash - spentThisBar >= PACER_NOTIONAL
+      ) {
+        // Pacer hanya masuk penuh $6; leg parsial mengacaukan paritas flip.
+        pushBuy('pacer', PACER_SYMBOL, PACER_NOTIONAL, PACER_NOTIONAL, `b188-pacer-buy-${bar}`);
       }
     }
 
